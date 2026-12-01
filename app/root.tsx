@@ -6,13 +6,15 @@ import {
   ScrollRestoration,
   isRouteErrorResponse,
 } from "react-router"
-
 import type { Route } from "./+types/root"
 import "./app.css"
+import Header from "./components/Header"
+import Footer from "./components/Footer"
+import { AppProvider } from "./context/AppContext" // <-- Ajout de l'import
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr"> {/* Changé "en" en "fr" */}
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,14 +31,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />
+  return (
+    // <-- Enveloppement de toute l'application avec AppProvider -->
+    <AppProvider>
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
+    </AppProvider>
+  )
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let message = "Oops!"
   let details = "An unexpected error occurred."
   let stack: string | undefined
-
   if (isRouteErrorResponse(error)) {
     message = error.status === 404 ? "404" : "Error"
     details =
@@ -47,7 +59,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     details = error.message
     stack = error.stack
   }
-
   return (
     <main className="container mx-auto p-4 pt-16">
       <h1>{message}</h1>
